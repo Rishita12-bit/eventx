@@ -12,7 +12,7 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: 'Email and password are required.' });
     }
 
-    const rows = await query('SELECT id, name, email, password_hash FROM users WHERE email = ?', [email]);
+    const rows = await query('SELECT id, name, email, password_hash FROM eventx_users WHERE email = ?', [email]);
     const user = rows[0];
     if (!user || !verifyPassword(password, user.password_hash)) {
       return sendJson(res, 401, { error: 'Invalid email or password.' });

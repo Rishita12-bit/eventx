@@ -7,8 +7,8 @@ export default async function handler(req, res) {
     const rows = await query(`
       SELECT e.id, e.title, e.tagline, e.description, e.date, e.location, e.mode,
              e.prize, e.max_team_size, e.created_at,
-             (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id) AS registered_count
-      FROM events e
+             (SELECT COUNT(*) FROM eventx_registrations r WHERE r.event_id = e.id) AS registered_count
+      FROM eventx_events e
       ORDER BY e.date ASC
     `);
     const events = rows.map((row) => ({

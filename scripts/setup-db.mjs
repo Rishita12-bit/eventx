@@ -25,14 +25,14 @@ if (!url) {
 const db = createClient({ url, authToken });
 
 const statements = [
-  `CREATE TABLE IF NOT EXISTS users (
+  `CREATE TABLE IF NOT EXISTS eventx_users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
-  `CREATE TABLE IF NOT EXISTS events (
+  `CREATE TABLE IF NOT EXISTS eventx_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     tagline TEXT NOT NULL,
@@ -44,35 +44,35 @@ const statements = [
     max_team_size INTEGER NOT NULL DEFAULT 4,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
-  `CREATE TABLE IF NOT EXISTS registrations (
+  `CREATE TABLE IF NOT EXISTS eventx_registrations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES eventx_users(id) ON DELETE CASCADE,
+    event_id INTEGER NOT NULL REFERENCES eventx_events(id) ON DELETE CASCADE,
     college TEXT NOT NULL,
     phone TEXT NOT NULL,
     shirt_size TEXT NOT NULL DEFAULT 'M',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (user_id, event_id)
   )`,
-  `CREATE TABLE IF NOT EXISTS teams (
+  `CREATE TABLE IF NOT EXISTS eventx_teams (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    event_id INTEGER NOT NULL REFERENCES eventx_events(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
-    owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    owner_id INTEGER NOT NULL REFERENCES eventx_users(id) ON DELETE CASCADE,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (event_id, name)
   )`,
-  `CREATE TABLE IF NOT EXISTS team_members (
+  `CREATE TABLE IF NOT EXISTS eventx_team_members (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    team_id INTEGER NOT NULL REFERENCES eventx_teams(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES eventx_users(id) ON DELETE CASCADE,
     role TEXT NOT NULL DEFAULT 'member',
     joined_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (team_id, user_id)
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_registrations_event ON registrations(event_id)`,
-  `CREATE INDEX IF NOT EXISTS idx_teams_event ON teams(event_id)`,
-  `CREATE INDEX IF NOT EXISTS idx_team_members_user ON team_members(user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_eventx_registrations_event ON eventx_registrations(event_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_eventx_teams_event ON eventx_teams(event_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_eventx_team_members_user ON eventx_team_members(user_id)`,
 ];
 
 for (const sql of statements) {
@@ -80,7 +80,7 @@ for (const sql of statements) {
 }
 console.log('Tables are ready.');
 
-const count = await db.execute('SELECT COUNT(*) AS c FROM events');
+const count = await db.execute('SELECT COUNT(*) AS c FROM eventx_events');
 if (Number(count.rows[0].c) === 0) {
   const events = [
     {
@@ -142,7 +142,7 @@ if (Number(count.rows[0].c) === 0) {
 
   for (const e of events) {
     await db.execute({
-      sql: `INSERT INTO events (title, tagline, description, date, location, mode, prize, max_team_size)
+      sql: `INSERT INTO eventx_events (title, tagline, description, date, location, mode, prize, max_team_size)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [e.title, e.tagline, e.description, e.date, e.location, e.mode, e.prize, e.max_team_size],
     });

@@ -15,18 +15,18 @@ export default async function handler(req, res) {
       const teamRows = await query(
         `SELECT t.id, t.name, t.event_id, t.owner_id, t.created_at,
                 e.title AS event_title, e.date AS event_date, e.max_team_size,
-                (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.id) AS member_count
-         FROM teams t
-         JOIN events e ON e.id = t.event_id
-         JOIN team_members my ON my.team_id = t.id AND my.user_id = ?
+                (SELECT COUNT(*) FROM eventx_team_members m WHERE m.team_id = t.id) AS member_count
+         FROM eventx_teams t
+         JOIN eventx_events e ON e.id = t.event_id
+         JOIN eventx_team_members my ON my.team_id = t.id AND my.user_id = ?
          ORDER BY t.created_at DESC`,
         [userId]
       );
       const memberRows = await query(
         `SELECT m.team_id, m.user_id, m.role, m.joined_at, u.name, u.email
-         FROM team_members m
-         JOIN users u ON u.id = m.user_id
-         JOIN team_members me ON me.team_id = m.team_id AND me.user_id = ?
+         FROM eventx_team_members m
+         JOIN eventx_users u ON u.id = m.user_id
+         JOIN eventx_team_members me ON me.team_id = m.team_id AND me.user_id = ?
          ORDER BY m.joined_at ASC`,
         [userId]
       );
@@ -65,11 +65,11 @@ export default async function handler(req, res) {
     }
     if (name.length < 3) return sendJson(res, 400, { error: 'Team name must be at least 3 characters.' });
 
-    const events = await query('SELECT id, title FROM events WHERE id = ?', [eventId]);
+    const events = await query('SELECT id, title FROM eventx_events WHERE id = ?', [eventId]);
     if (events.length === 0) return sendJson(res, 404, { error: 'Event not found.' });
 
     const reg = await query(
-      'SELECT id FROM registrations WHERE user_id = ? AND event_id = ?',
+      'SELECT id FROM eventx_registrations WHERE user_id = ? AND event_id = ?',
       [userId, eventId]
     );
     if (reg.length === 0) {
@@ -77,8 +77,8 @@ export default async function handler(req, res) {
     }
 
     const existingTeam = await query(
-      `SELECT t.id, t.name FROM teams t
-       JOIN team_members m ON m.team_id = t.id
+      `SELECT t.id, t.name FROM eventx_teams t
+       JOIN eventx_team_members m ON m.team_id = t.id
        WHERE m.user_id = ? AND t.event_id = ?`,
       [userId, eventId]
     );
@@ -87,7 +87,7 @@ export default async function handler(req, res) {
     }
 
     const duplicateName = await query(
-      'SELECT id FROM teams WHERE event_id = ? AND lower(name) = lower(?)',
+      'SELECT id FROM eventx_teams WHERE event_id = ? AND lower(name) = lower(?)',
       [eventId, name]
     );
     if (duplicateName.length > 0) {
@@ -95,12 +95,12 @@ export default async function handler(req, res) {
     }
 
     const result = await run(
-      'INSERT INTO teams (event_id, name, owner_id) VALUES (?, ?, ?)',
+      'INSERT INTO eventx_teams (event_id, name, owner_id) VALUES (?, ?, ?)',
       [eventId, name, userId]
     );
     const teamId = Number(result.lastInsertRowid);
     await run(
-      "INSERT INTO team_members (team_id, user_id, role) VALUES (?, ?, 'owner')",
+      "INSERT INTO eventx_team_members (team_id, user_id, role) VALUES (?, ?, 'owner')",
       [teamId, userId]
     );
 

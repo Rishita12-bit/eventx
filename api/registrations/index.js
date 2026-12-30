@@ -16,9 +16,9 @@ export default async function handler(req, res) {
         `SELECT r.id, r.event_id, r.college, r.phone, r.shirt_size, r.created_at,
                 e.title AS event_title, e.date AS event_date, e.location AS event_location,
                 e.mode AS event_mode, e.max_team_size,
-                (SELECT COUNT(*) FROM teams t WHERE t.event_id = e.id) AS team_count
-         FROM registrations r
-         JOIN events e ON e.id = r.event_id
+                (SELECT COUNT(*) FROM eventx_teams t WHERE t.event_id = e.id) AS team_count
+         FROM eventx_registrations r
+         JOIN eventx_events e ON e.id = r.event_id
          WHERE r.user_id = ?
          ORDER BY r.created_at DESC`,
         [userId]
@@ -48,11 +48,11 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: 'Please choose a valid T-shirt size.' });
     }
 
-    const events = await query('SELECT id FROM events WHERE id = ?', [eventId]);
+    const events = await query('SELECT id FROM eventx_events WHERE id = ?', [eventId]);
     if (events.length === 0) return sendJson(res, 404, { error: 'Event not found.' });
 
     const duplicate = await query(
-      'SELECT id FROM registrations WHERE user_id = ? AND event_id = ?',
+      'SELECT id FROM eventx_registrations WHERE user_id = ? AND event_id = ?',
       [userId, eventId]
     );
     if (duplicate.length > 0) {
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
     }
 
     const result = await run(
-      'INSERT INTO registrations (user_id, event_id, college, phone, shirt_size) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO eventx_registrations (user_id, event_id, college, phone, shirt_size) VALUES (?, ?, ?, ?, ?)',
       [userId, eventId, college, phone, shirtSize]
     );
     return sendJson(res, 201, {

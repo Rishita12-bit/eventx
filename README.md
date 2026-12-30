@@ -19,7 +19,7 @@ PS 04 solution. A minimal, responsive white-theme platform where participants vi
 
 ## Data model
 
-`users`, `events`, `registrations` (unique `user_id` + `event_id`), `teams` (unique `event_id` + `name`), `team_members` (unique `team_id` + `user_id`).
+Tables are prefixed with `eventx_` so they can share a database safely: `eventx_users`, `eventx_events`, `eventx_registrations` (unique `user_id` + `event_id`), `eventx_teams` (unique `event_id` + `name`), `eventx_team_members` (unique `team_id` + `user_id`).
 
 ## API
 

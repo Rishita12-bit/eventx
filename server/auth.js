@@ -77,6 +77,6 @@ export async function getSessionUser(req) {
   const token = readCookie(req, COOKIE_NAME);
   const data = verifyToken(token);
   if (!data) return null;
-  const rows = await query('SELECT id, name, email FROM users WHERE id = ?', [data.uid]);
+  const rows = await query('SELECT id, name, email FROM eventx_users WHERE id = ?', [data.uid]);
   return rows[0] || null;
 }

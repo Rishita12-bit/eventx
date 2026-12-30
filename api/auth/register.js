@@ -14,13 +14,13 @@ export default async function handler(req, res) {
     if (!isValidEmail(email)) return sendJson(res, 400, { error: 'Please enter a valid email address.' });
     if (password.length < 6) return sendJson(res, 400, { error: 'Password must be at least 6 characters.' });
 
-    const existing = await query('SELECT id FROM users WHERE email = ?', [email]);
+    const existing = await query('SELECT id FROM eventx_users WHERE email = ?', [email]);
     if (existing.length > 0) {
       return sendJson(res, 409, { error: 'An account with this email already exists.' });
     }
 
     const result = await run(
-      'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
+      'INSERT INTO eventx_users (name, email, password_hash) VALUES (?, ?, ?)',
       [name, email, hashPassword(password)]
     );
     const userId = Number(result.lastInsertRowid);
